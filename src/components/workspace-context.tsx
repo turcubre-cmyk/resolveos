@@ -22,7 +22,8 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState("");
-  const active = useRef(false);
+  const queue = useRef<Promise<void>>(Promise.resolve());
+  const pendingRequests = useRef(0);
   const mounted = useRef(true);
   const refresh = useCallback(async () => {
     try {
@@ -61,25 +62,33 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   }, [toast]);
   const request = useCallback(
     async <T,>(path: string, body?: unknown, method = "POST"): Promise<T> => {
-      if (active.current)
-        throw new Error("Please wait for the current operation to finish.");
-      active.current = true;
+      pendingRequests.current += 1;
       setBusy(true);
-      try {
-        const r = await fetch(path, {
-          method,
-          headers: { "Content-Type": "application/json" },
-          ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-        });
-        const d = await r.json();
-        if (!r.ok) throw new Error(d.error || "The request could not finish.");
-        await refresh();
-        return d as T;
-      } finally {
-        active.current = false;
-        setBusy(false);
-        void refresh();
-      }
+      // Voice tools can overlap and a call can end while a tool is finishing.
+      // Serialize requests rather than dropping a tool result or transcript.
+      const task = queue.current.then(async () => {
+        try {
+          const r = await fetch(path, {
+            method,
+            headers: { "Content-Type": "application/json" },
+            ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+          });
+          const d = await r.json();
+          if (!r.ok)
+            throw new Error(d.error || "The request could not finish.");
+          return d as T;
+        } finally {
+          await refresh();
+        }
+      });
+      queue.current = task.then(
+        () => undefined,
+        () => undefined,
+      );
+      return task.finally(() => {
+        pendingRequests.current -= 1;
+        if (pendingRequests.current === 0) setBusy(false);
+      });
     },
     [refresh],
   );

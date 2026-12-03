@@ -79,7 +79,11 @@ export async function POST(req: Request) {
             await event(job.session_id, w, c.id, "Voice tool requested", {
               executionId: b.executionId,
             });
-            if (p.knowledgeQuery)
+            if (p.knowledgeQuery) {
+              await event(job.session_id, w, c.id, "Knowledge retrieved", {
+                entries: w.knowledge.length,
+                sources: w.knowledge.map((k) => k.source),
+              });
               return {
                 knowledge: w.knowledge.map((k) => ({
                   title: k.title,
@@ -87,6 +91,7 @@ export async function POST(req: Request) {
                   source: k.source,
                 })),
               };
+            }
             return directTool(
               job.session_id,
               w,

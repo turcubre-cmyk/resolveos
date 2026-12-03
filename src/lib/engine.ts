@@ -230,6 +230,7 @@ export async function processSupport(
             ? "open"
             : "resolved";
     c.durationMs += Date.now() - start;
+    (c.responseTimesMs ??= []).push(Date.now() - start);
     c.updatedAt = new Date().toISOString();
     await event(id, w, c.id, "Response generated", {
       model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
@@ -276,6 +277,7 @@ export async function confirmAction(
   proposalId: string,
   approve: boolean,
 ) {
+  const started = Date.now();
   const c = w.conversations.find((x) => x.id === conversationId);
   if (!c) throw new AppError(404, "Conversation not found in this session.");
   const p = c.pending.find((x) => x.id === proposalId);
@@ -346,7 +348,17 @@ export async function confirmAction(
     content: text,
     at: new Date().toISOString(),
   });
-  await event(id, w, c.id, "Confirmation processed", { status: c.status });
+  c.durationMs += Date.now() - started;
+  (c.responseTimesMs ??= []).push(Date.now() - started);
+  await event(
+    id,
+    w,
+    c.id,
+    "Confirmation processed",
+    { status: c.status },
+    "success",
+    Date.now() - started,
+  );
   return { conversationId: c.id, status: c.status, result };
 }
 export function newConversation(

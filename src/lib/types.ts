@@ -59,6 +59,7 @@ export interface Conversation {
   createdAt: string;
   updatedAt: string;
   durationMs: number;
+  responseTimesMs?: number[];
   executionId?: string;
   providerConversationId?: string;
 }

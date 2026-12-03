@@ -80,6 +80,9 @@ test("real email orchestration, confirmation, state change, replay guard and ses
   await expect(
     page.getByRole("button", { name: "Confirm change", exact: true }),
   ).toBeVisible({ timeout: 100000 });
+  await expect(
+    page.getByRole("button", { name: "Confirm change", exact: true }),
+  ).toBeEnabled({ timeout: 100000 });
   let snap = await (await page.request.get("/api/session")).json();
   const c = snap.workspace.conversations[0];
   expect(c.executionId).toBeTruthy();
@@ -93,9 +96,10 @@ test("real email orchestration, confirmation, state change, replay guard and ses
   await page
     .getByRole("button", { name: "Confirm change", exact: true })
     .click();
-  await expect(
-    page.getByText("Sandbox record updated.", { exact: true }),
-  ).toBeVisible({ timeout: 100000 });
+  await expect(page.getByRole("status")).toContainText(
+    "Sandbox record updated.",
+    { timeout: 100000 },
+  );
   snap = await (await page.request.get("/api/session")).json();
   expect(snap.workspace.bookings[0].status).toBe("cancelled");
   expect(

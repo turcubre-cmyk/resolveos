@@ -35,9 +35,11 @@ test("real ElevenLabs microphone transport, transcript, tools and summary", asyn
         const r = await page.request.get("/api/session");
         const j = await r.json();
         return (
-          j.workspace.conversations.find(
-            (c: { channel: string }) => c.channel === "voice",
-          )?.actions.length || 0
+          j.workspace.conversations
+            .find((c: { channel: string }) => c.channel === "voice")
+            ?.actions.filter(
+              (a: { after?: { id?: string } }) => a.after?.id === "RES-2041",
+            ).length || 0
         );
       },
       { timeout: 90000, intervals: [3000] },

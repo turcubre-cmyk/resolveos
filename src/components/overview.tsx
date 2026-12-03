@@ -24,12 +24,23 @@ export function Overview() {
   const all = w.conversations;
   const resolved = all.filter((c) => c.status === "resolved").length;
   const escalated = all.filter((c) => c.status === "escalated").length;
-  const completed = all.filter((c) => c.durationMs > 0);
-  const avg = completed.length
-    ? completed.reduce((n, c) => n + c.durationMs, 0) / completed.length
+  const replyTimes = all
+    .filter((c) => c.channel !== "voice")
+    .flatMap((c) => c.responseTimesMs || []);
+  const completed = all.filter(
+    (c) =>
+      c.status !== "processing" &&
+      (c.channel !== "voice" || c.providerConversationId),
+  );
+  const avg = replyTimes.length
+    ? replyTimes.reduce((n, ms) => n + ms, 0) / replyTimes.length
     : 0;
   const rate = completed.length
-    ? Math.round((resolved / completed.length) * 100)
+    ? Math.round(
+        (completed.filter((c) => c.status !== "failed").length /
+          completed.length) *
+          100,
+      )
     : 0;
   const saved = Math.max(
     0,
@@ -56,7 +67,7 @@ export function Overview() {
     {
       label: "Average response time",
       value: avg ? duration(Math.round(avg)) : "—",
-      sub: "Measured processing duration",
+      sub: "Email & chat AI processing",
       icon: Clock,
     },
     {
@@ -182,7 +193,7 @@ export function Overview() {
           <div className="chart-footer">
             <div>
               <strong>{rate}%</strong>
-              <span>Resolution rate</span>
+              <span>Automation success</span>
             </div>
             <div>
               <strong>{escalated}</strong>
