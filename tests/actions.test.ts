@@ -152,3 +152,21 @@ test("customer updates accept contact details only and require confirmation", ()
   );
   assert.equal(w.customers[0].email, "new@example.test");
 });
+test("spoken reference formatting is normalized without guessing identifiers", () => {
+  const w = seedWorkspace(),
+    c = conversation();
+  const result = executeAction(w, c, {
+    name: "lookup_reservation",
+    recordId: "res2041",
+    value: "",
+  });
+  assert.equal((result.after as { id: string }).id, "RES-2041");
+  assert.equal(
+    executeAction(w, c, {
+      name: "lookup_reservation",
+      recordId: "RES-9999",
+      value: "",
+    }).after,
+    null,
+  );
+});

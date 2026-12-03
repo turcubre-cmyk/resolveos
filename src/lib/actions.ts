@@ -13,7 +13,16 @@ export const consequential = new Set([
   "update_booking",
   "update_customer_details",
 ]);
+export function canonicalRecordId(value: string) {
+  const compact = value
+    .trim()
+    .toUpperCase()
+    .replace(/[\s\u2010-\u2015-]/g, "");
+  const match = /^(RES|ORD|CUS)(\d{4})$/.exec(compact);
+  return match ? `${match[1]}-${match[2]}` : value.trim();
+}
 export function validateAction(w: Workspace, a: ActionInput) {
+  a = { ...a, recordId: canonicalRecordId(a.recordId) };
   const booking = w.bookings.find((x) => x.id === a.recordId);
   if (a.name === "cancel_booking" || a.name === "update_booking") {
     if (!booking)
@@ -53,6 +62,7 @@ export function validateAction(w: Workspace, a: ActionInput) {
   }
 }
 export function actionDescription(a: ActionInput) {
+  a = { ...a, recordId: canonicalRecordId(a.recordId) };
   if (a.name === "cancel_booking") return `Cancel reservation ${a.recordId}`;
   if (a.name === "update_booking")
     return `Move ${a.recordId} to ${a.value} UTC`;
@@ -66,6 +76,7 @@ export function executeAction(
   a: ActionInput,
   confirmed = false,
 ): ActionResult {
+  a = { ...a, recordId: canonicalRecordId(a.recordId) };
   validateAction(w, a);
   if (consequential.has(a.name) && !confirmed)
     throw new AppError(
