@@ -1,0 +1,101 @@
+{
+  "id": "ResolveOSVoice01",
+  "name": "ResolveOS — Voice agent tool execution",
+  "nodes": [
+    {
+      "id": "receive",
+      "name": "Secure webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 0],
+      "webhookId": "resolveos-voice",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "resolveos-voice",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ResolveOSServerAuth",
+          "name": "ResolveOS server authorization"
+        }
+      }
+    },
+    {
+      "id": "execute",
+      "name": "Execute authorized job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [280, 0],
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR_RESOLVEOS_APP.vercel.app/api/internal/execute",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jobId: $json.body.jobId, kind: 'voice', executionId: String($execution.id) }) }}",
+        "options": {
+          "timeout": 85000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ResolveOSServerAuth",
+          "name": "ResolveOS server authorization"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "respond",
+      "name": "Return actual result",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [560, 0],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Secure webhook": {
+      "main": [
+        [
+          {
+            "node": "Execute authorized job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute authorized job": {
+      "main": [
+        [
+          {
+            "node": "Return actual result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "executionTimeout": 100
+  },
+  "active": false,
+  "pinData": {},
+  "versionId": "d004359b-f3f8-4af0-812f-1e4f48c159b1"
+}
