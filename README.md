@@ -2,6 +2,8 @@
 
 **Customer support that doesn’t just respond. It resolves.**
 
+[Open the live application](https://resolveos-neon.vercel.app) — no registration or visitor API keys required.
+
 A public, no-login AI customer support workspace. Email, live chat, and voice share a knowledge base, a validated action engine, and a persistent, isolated business sandbox. Northstar, its customers, and every business record are fictional. Groq inference, ElevenLabs conversations, Apify extractions, n8n executions, and database writes use real services.
 
 ## The problem and solution
@@ -197,7 +199,7 @@ docs/                    Verification record
 
 This is a bounded public portfolio sandbox, not a production helpdesk connected to external mailboxes, payment systems, customer identities, or human staff. Email ingestion is an interactive playground; no SMTP credentials are installed. Voice transcripts are browser SDK transcripts, not an independently verified conversation archive. Website extraction is restricted to approved single pages. State is session scoped and operation serialized; a long-running operation may ask a second operation to wait. AI response quality and provider latency vary. Service availability, balances, microphone permission, and n8n uptime remain external dependencies.
 
-The response-time metric measures application processing, excluding the visitor’s reading/confirmation time. Estimated time saved assumes five manual minutes per resolved request minus measured processing time; it is a transparent estimate, not a business-performance claim.
+The response-time metric averages measured email/chat AI processing per response, excluding voice-call duration and the visitor’s reading/confirmation time. Automation success is the share of completed pipelines without a processing failure, including successful escalations; it is separate from the resolved-request count. Estimated time saved assumes five manual minutes per resolved request minus measured processing time; it is a transparent estimate, not a business-performance claim.
 
 ## Integration references
 

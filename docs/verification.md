@@ -28,7 +28,17 @@ Tested on December 3, 2026. This record distinguishes observed behavior from pla
 
 ## End-to-end resolution checks
 
-Final production resolution checks are recorded below after the public n8n callback update completes. They include proposing and confirming a cancellation, verifying the changed database record, replay rejection, cross-session rejection, chat memory, human escalation, sourced extraction, and the stricter voice lookup.
+All five public end-to-end browser tests passed in 1.6 minutes against `https://resolveos-neon.vercel.app`, with the local Next.js server stopped:
+
+1. Real ElevenLabs browser microphone transport, live transcript, the exact `RES-2041` reservation returned by a real n8n/backend tool, persisted provider conversation ID, and a Groq summary.
+2. Anonymous homepage entry, all navigation sections, theme switching, mobile navigation, responsive overflow, and zero browser JavaScript errors.
+3. AI cancellation proposal, an unchanged record before confirmation, the actual cancellation after confirmation, actual before/after details, replay rejection, and a separate visitor unable to see or change that session.
+4. Real Groq chat response, an actual human-review ticket, and a follow-up that retains conversation history.
+5. Invalid input, unsafe website URLs, cross-origin rejection, unauthorized internal callbacks, and session-only reset.
+
+The final production deployment is `dpl_5tjWorpkiXEq9MknjyTmeXA5K3x8`, built from code commit `9c27c9b`. Vercel reported `READY`. An error-level runtime log scan for this deployment returned zero entries in the inspected 15-minute window. No external monitoring drain or independent uptime SLA is claimed.
+
+All eight n8n callback URLs were verified to point at the public Vercel application. The public homepage and session API returned HTTP 200 without a login redirect, while an unauthenticated internal job call returned HTTP 401 and an unauthenticated active n8n webhook returned HTTP 403.
 
 ## Boundaries
 
